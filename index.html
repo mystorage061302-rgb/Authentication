@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ChromaPDF — Auto Access Gate</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
+      background: #020617; color: #f1f5f9; min-height: 100vh; padding: 18px 12px 40px;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .card {
+      background: #0f172a; border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 16px; padding: 18px; box-shadow: 0 12px 30px rgba(0,0,0,0.35);
+    }
+    .header {
+      background: linear-gradient(135deg, #1e1b4b, #0f172a 55%, #042f2e);
+      border: 1px solid rgba(99,102,241,0.35);
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700; color: #5eead4;
+      background: rgba(20,184,166,0.15); border: 1px solid rgba(45,212,191,0.3);
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 6px;
+    }
+    h1 { font-size: 20px; font-weight: 800; color: #fff; }
+    .sub { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.45; }
+    button {
+      cursor: pointer; border: none; font-family: inherit; font-weight: 700;
+      border-radius: 10px; transition: opacity 0.15s, transform 0.1s;
+    }
+    button:active { transform: scale(0.97); }
+    .btn-primary { background: linear-gradient(90deg, #4f46e5, #0d9488); color: #fff; padding: 10px 16px; font-size: 13px; }
+    .btn-tab { background: rgba(255,255,255,0.1); color: #e2e8f0; padding: 9px 14px; font-size: 12.5px; }
+    .btn-tab.active { background: #4f46e5; color: #fff; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+    .btn-copy { background: rgba(56,189,248,0.15); color: #38bdf8; }
+    .btn-reset { background: rgba(245,158,11,0.18); color: #fbbf24; }
+    .btn-ban { background: rgba(244,63,94,0.18); color: #fb7185; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; background: #34d399; }
+    .dot.warn { background: #fbbf24; }
+    .dot.err { background: #fb7185; }
+    input {
+      width: 100%; background: #020617; border: 1px solid rgba(255,255,255,0.16);
+      color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none;
+    }
+    input:focus { border-color: #6366f1; }
+    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    .status-hero {
+      text-align: center; padding: 34px 20px; max-width: 560px; width: 100%; margin: 12px auto;
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; padding: 7px 16px; border-radius: 999px;
+      font-size: 12px; font-weight: 800; letter-spacing: 0.4px; margin-bottom: 14px;
+      background: rgba(16,185,129,0.14); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.35);
+    }
+    .status-pill.deny {
+      background: rgba(244,63,94,0.15); color: #fda4af; border-color: rgba(251,113,133,0.4);
+    }
+    .status-pill.wait {
+      background: rgba(99,102,241,0.16); color: #a5b4fc; border-color: rgba(129,140,248,0.35);
+    }
+    .hidden { display: none !important; }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    th {
+      background: #020617; color: #94a3b8; font-size: 10px; text-transform: uppercase;
+      padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap;
+    }
+    td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
+    tr:hover { background: rgba(255,255,255,0.03); }
+    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
+    .pill-free { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.3); }
+    .pill-lock { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(129,140,248,0.35); }
+    .pill-ban { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(251,113,133,0.35); }
+    .blank { color: #64748b; font-style: italic; }
+    .row-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="card header">
+      <div>
+        <span class="badge">ChromaPDF • Automated App Auth Gate</span>
+        <h1>Access Control Endpoint</h1>
+        <p class="sub">Direct App-Linked Allow / Deny Verification • 30 Secret Keys</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button id="tab-status" type="button" class="btn-tab active">Gate Status</button>
+        <button id="tab-admin" type="button" class="btn-tab">Developer Panel</button>
+      </div>
+    </header>
+
+    <!-- CLEAN AUTOMATIC GATE STATUS (NO MANUAL INPUTS) -->
+    <section id="panel-status" class="card status-hero">
+      <div id="gate-pill" class="status-pill">
+        <span id="sync-dot" class="dot"></span>
+        <span id="gate-badge-text">GATE ONLINE • AUTO-LINK READY</span>
+      </div>
+      <h2 id="gate-title" style="font-size:21px;font-weight:800;color:#fff;margin-bottom:8px;">
+        Connected for ChromaPDF App
+      </h2>
+      <p id="gate-msg" class="sub">
+        This endpoint automatically verifies Secret Key, Phone Model, and Permanent Device ID sent directly from the ChromaPDF Android app.
+      </p>
+      <div id="sync-text" class="mono" style="margin-top:16px;font-size:11.5px;color:#64748b;">
+        Pure HTML / CSS / JS • Waiting for app verification request
+      </div>
+    </section>
+
+    <!-- DEVELOPER ADMIN PANEL (PIN PROTECTED) -->
+    <section id="panel-admin" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+      <div id="pin-box" class="card" style="max-width:400px;width:100%;margin:0 auto;text-align:center;">
+        <h2 style="font-size:16px;margin-bottom:6px;">Developer Access</h2>
+        <p class="sub" style="margin-bottom:12px;">Default PIN: <strong class="mono" style="color:#5eead4;">2026</strong></p>
+        <input id="input-pin" type="password" placeholder="Enter PIN" style="text-align:center;margin-bottom:10px;" />
+        <button id="btn-unlock" type="button" class="btn-primary" style="width:100%;">Open 30 Secret Keys</button>
+        <div id="pin-err" class="hidden" style="color:#fb7185;font-size:12px;font-weight:700;margin-top:8px;">Wrong PIN!</div>
+      </div>
+
+      <div id="admin-body" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
+        <div class="card" style="border-color:rgba(99,102,241,0.35);">
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">GitHub Direct Save (Optional — Zero External Database)</div>
+          <p class="sub" style="margin-bottom:10px;">Saves locked Phone Models directly into <code>licenses.json</code> inside your own GitHub repository.</p>
+          <div class="grid-2" style="margin-bottom:10px;">
+            <input id="gh-owner" type="text" placeholder="GitHub Username (e.g. ishankisku934-cell)" />
+            <input id="gh-repo" type="text" placeholder="Repo Name (e.g. chromapdf-auth)" />
+          </div>
+          <div class="row-flex">
+            <input id="gh-token" type="password" placeholder="GitHub Fine-Grained Token (Contents: Read & Write)" style="flex:1;min-width:220px;" />
+            <button id="btn-gh-save" type="button" class="btn-primary">Connect GitHub Repo</button>
+            <button id="btn-copy-json" type="button" class="btn-tab">Copy licenses.json</button>
+          </div>
+        </div>
+
+        <div class="row-flex">
+          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
+            <span id="stat-total" class="pill pill-lock">Total: 30</span>
+            <span id="stat-free" class="pill pill-free">Blank / Free: 30</span>
+            <span id="stat-used" class="pill pill-ban">Locked: 0</span>
+          </div>
+          <input id="input-filter" type="text" placeholder="Search key, phone model, or ID..." style="max-width:280px;" />
+        </div>
+
+        <div class="card" style="padding:0;overflow:hidden;">
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Secret Key</th>
+                  <th>Status</th>
+                  <th>Locked Phone Model</th>
+                  <th>Permanent Device ID</th>
+                  <th style="text-align:right;">Controls</th>
+                </tr>
+              </thead>
+              <tbody id="keys-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      const DEV_PIN = '2026';
+      const LS_DB = 'chromapdf_gh_auth_db_v3';
+      const LS_GH = 'chromapdf_gh_repo_cfg_v3';
+      const DEFAULT_DB = {
+  "app": "ChromaPDF",
+  "version": "3.1-auto-gate",
+  "licenses": [
+    {
+      "slot": 1,
+      "secretKey": "CPDF-23QX-GJPS-BQ3V",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 2,
+      "secretKey": "CPDF-26ZJ-GZQX-3VVU",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 3,
+      "secretKey": "CPDF-4AU8-JSNC-NGZW",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 4,
+      "secretKey": "CPDF-4C6D-UVRA-FGN4",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 5,
+      "secretKey": "CPDF-4U4D-UNTW-G7KN",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 6,
+      "secretKey": "CPDF-64GB-BLQ9-N6U5",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 7,
+      "secretKey": "CPDF-6FQ8-FDSA-N6WE",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 8,
+      "secretKey": "CPDF-724G-HJRZ-QAFV",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 9,
+      "secretKey": "CPDF-8VXJ-2VKU-SSHU",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 10,
+      "secretKey": "CPDF-97JZ-CUH5-7WU6",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 11,
+      "secretKey": "CPDF-D2BT-QN3U-B28D",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 12,
+      "secretKey": "CPDF-E6WZ-6SZ9-665Z",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 13,
+      "secretKey": "CPDF-EMY8-94PP-2YBL",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 14,
+      "secretKey": "CPDF-EQ6G-VNX5-S5S4",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 15,
+      "secretKey": "CPDF-GA6X-DPL5-9QTS",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 16,
+      "secretKey": "CPDF-HSLZ-F658-EUY7",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 17,
+      "secretKey": "CPDF-JD8E-GRWL-Q9AL",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 18,
+      "secretKey": "CPDF-KMTT-NPR7-WYMD",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 19,
+      "secretKey": "CPDF-N8E7-ZGX3-8KZL",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 20,
+      "secretKey": "CPDF-NGM4-GAS4-MDMD",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 21,
+      "secretKey": "CPDF-NJ5X-LUFQ-QLBC",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 22,
+      "secretKey": "CPDF-NQX8-CSSN-HHXJ",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 23,
+      "secretKey": "CPDF-NWQ5-A9ZS-2QC6",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 24,
+      "secretKey": "CPDF-PRN5-32NK-W4N9",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 25,
+      "secretKey": "CPDF-RWLH-BCAN-LS27",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 26,
+      "secretKey": "CPDF-S5DA-HTHA-FLRM",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 27,
+      "secretKey": "CPDF-XB28-KBQM-FSNR",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 28,
+      "secretKey": "CPDF-XV66-PSZR-8C3W",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 29,
+      "secretKey": "CPDF-YNUB-3Z4E-7U6S",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 30,
+      "secretKey": "CPDF-ZETF-R7DN-4M83",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    }
+  ]
+};
+
+      const $ = id => document.getElementById(id);
+      let db = JSON.parse(JSON.stringify(DEFAULT_DB));
+      let ghCfg = (() => {
+        try { return JSON.parse(localStorage.getItem(LS_GH) || '{}'); } catch (_) { return {}; }
+      })();
+
+      function esc(s) {
+        return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+      }
+
+      async function loadDb() {
+        if (ghCfg.owner && ghCfg.repo) {
+          try {
+            const headers = ghCfg.token ? { Authorization: `Bearer ${ghCfg.token}` } : {};
+            const r = await fetch(`https://api.github.com/repos/${ghCfg.owner}/${ghCfg.repo}/contents/licenses.json`, { headers, cache: 'no-store' });
+            if (r.ok) {
+              const meta = await r.json();
+              const decoded = JSON.parse(atob(meta.content.replace(/\s+/g, '')));
+              if (decoded && Array.isArray(decoded.licenses)) {
+                db = decoded;
+                $('sync-dot').className = 'dot';
+                $('sync-text').textContent = `Connected to GitHub: ${ghCfg.owner}/${ghCfg.repo}`;
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+        try {
+          const local = localStorage.getItem(LS_DB);
+          if (local) {
+            const parsed = JSON.parse(local);
+            if (parsed && Array.isArray(parsed.licenses)) {
+              db = parsed;
+              return;
+            }
+          }
+        } catch (_) {}
+        try {
+          const r = await fetch('./licenses.json', { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && Array.isArray(j.licenses)) db = j;
+          }
+        } catch (_) {}
+      }
+
+      async function saveDb() {
+        localStorage.setItem(LS_DB, JSON.stringify(db));
+        if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
+          try {
+            const url = `https://api.github.com/repos/${ghCfg.owner}/${ghCfg.repo}/contents/licenses.json`;
+            const headers = {
+              Authorization: `Bearer ${ghCfg.token}`,
+              'Content-Type': 'application/json'
+            };
+            let sha = undefined;
+            const getRes = await fetch(url, { headers, cache: 'no-store' });
+            if (getRes.ok) {
+              const meta = await getRes.json();
+              sha = meta.sha;
+            }
+            const body = {
+              message: 'Update ChromaPDF device lock slot',
+              content: btoa(unescape(encodeURIComponent(JSON.stringify(db, null, 2))))
+            };
+            if (sha) body.sha = sha;
+            const putRes = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
+            if (putRes.ok) {
+              $('sync-dot').className = 'dot';
+              $('sync-text').textContent = `Saved live to GitHub (${ghCfg.owner}/${ghCfg.repo})`;
+            } else {
+              $('sync-dot').className = 'dot err';
+              $('sync-text').textContent = 'GitHub Save Error — Check Repo & Token permissions';
+            }
+          } catch (_) {
+            $('sync-dot').className = 'dot err';
+            $('sync-text').textContent = 'GitHub Sync Error — Saved locally';
+          }
+        }
+      }
+
+      async function verifyAccess(secretKey, model, devId) {
+        await loadDb();
+        const k = (secretKey || '').trim().toUpperCase();
+        const slot = db.licenses.find(x => x.secretKey.toUpperCase() === k);
+        if (!slot) {
+          return { allow: false, status: 'DENIED', slot: null, phoneModel: '', deviceId: '', message: 'DENIED — Invalid Secret Key.' };
+        }
+        if (slot.status === 'banned') {
+          return { allow: false, status: 'DENIED', slot: slot.slot, phoneModel: slot.phoneModel, deviceId: slot.deviceId, message: 'DENIED — Revoked by developer.' };
+        }
+
+        if (!slot.deviceId) {
+          slot.phoneModel = model || 'Android Phone';
+          slot.deviceId = devId || '';
+          slot.status = 'locked';
+          slot.activatedAt = new Date().toISOString();
+          await saveDb();
+          return {
+            allow: true,
+            status: 'ALLOWED',
+            slot: slot.slot,
+            phoneModel: slot.phoneModel,
+            deviceId: slot.deviceId,
+            message: `ALLOWED — Slot #${slot.slot} permanently locked to ${slot.phoneModel}.`
+          };
+        }
+
+        if (slot.deviceId === devId) {
+          return {
+            allow: true,
+            status: 'ALLOWED',
+            slot: slot.slot,
+            phoneModel: slot.phoneModel,
+            deviceId: slot.deviceId,
+            message: `ALLOWED — Authorized phone verified (${slot.phoneModel} • Slot #${slot.slot}).`
+          };
+        }
+
+        return {
+          allow: false,
+          status: 'DENIED',
+          slot: slot.slot,
+          phoneModel: slot.phoneModel,
+          deviceId: slot.deviceId,
+          message: `DENIED — Already permanently locked to another phone (${slot.phoneModel}).`
+        };
+      }
+
+      function notifyApp(res) {
+        try {
+          if (window.ChromaAuthBridge && typeof window.ChromaAuthBridge.onAuthResult === 'function') {
+            window.ChromaAuthBridge.onAuthResult(JSON.stringify(res));
+          }
+        } catch (_) {}
+        try {
+          if (window.parent && window.parent !== window) {
+            window.parent.postMessage({ type: 'CHROMAPDF_AUTH_RESULT', payload: res }, '*');
+          }
+        } catch (_) {}
+      }
+
+      function showAutoResult(res) {
+        const pill = $('gate-pill');
+        pill.className = 'status-pill ' + (res.allow ? '' : 'deny');
+        $('sync-dot').className = 'dot ' + (res.allow ? '' : 'err');
+        $('gate-badge-text').textContent = res.allow ? 'ACCESS ALLOWED' : 'ACCESS DENIED';
+        $('gate-title').textContent = res.allow ? 'Permission Granted' : 'Access Denied';
+        $('gate-msg').textContent = res.message;
+      }
+
+      function renderTable() {
+        const q = ($('input-filter').value || '').trim().toLowerCase();
+        const rows = db.licenses.filter(x =>
+          !q || x.secretKey.toLowerCase().includes(q) ||
+          (x.phoneModel || '').toLowerCase().includes(q) ||
+          (x.deviceId || '').toLowerCase().includes(q) ||
+          String(x.slot) === q
+        );
+        const locked = db.licenses.filter(x => x.status === 'locked').length;
+        const free = db.licenses.filter(x => x.status === 'available').length;
+        $('stat-total').textContent = `Total: ${db.licenses.length}`;
+        $('stat-free').textContent = `Blank / Free: ${free}`;
+        $('stat-used').textContent = `Locked: ${locked}`;
+
+        const tb = $('keys-tbody');
+        tb.innerHTML = '';
+        for (const item of rows) {
+          const tr = document.createElement('tr');
+          const badge = item.status === 'locked'
+            ? '<span class="pill pill-lock">Locked</span>'
+            : item.status === 'banned'
+              ? '<span class="pill pill-ban">Denied</span>'
+              : '<span class="pill pill-free">Blank</span>';
+          tr.innerHTML = `
+            <td style="color:#94a3b8;font-weight:700;">${item.slot}</td>
+            <td>
+              <span class="mono" style="font-weight:700;color:#fff;margin-right:6px;">${esc(item.secretKey)}</span>
+              <button type="button" class="btn-sm btn-copy" data-copy="${esc(item.secretKey)}">Copy</button>
+            </td>
+            <td>${badge}</td>
+            <td class="mono" style="color:#5eead4;">${item.phoneModel ? esc(item.phoneModel) : '<span class="blank">— Blank —</span>'}</td>
+            <td class="mono" style="color:#cbd5e1;">${item.deviceId ? esc(item.deviceId) : '<span class="blank">— Blank —</span>'}</td>
+            <td style="text-align:right;white-space:nowrap;">
+              <button type="button" class="btn-sm btn-reset" data-reset="${item.slot}">Reset</button>
+              <button type="button" class="btn-sm btn-ban" data-ban="${item.slot}">${item.status === 'banned' ? 'Allow' : 'Deny'}</button>
+            </td>
+          `;
+          tb.appendChild(tr);
+        }
+
+        tb.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
+          navigator.clipboard?.writeText(b.dataset.copy);
+          b.textContent = 'Copied';
+          setTimeout(() => { b.textContent = 'Copy'; }, 1100);
+        }));
+        tb.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', async () => {
+          const it = db.licenses.find(x => x.slot === Number(b.dataset.reset));
+          if (!it) return;
+          it.phoneModel = ''; it.deviceId = ''; it.status = 'available'; it.activatedAt = '';
+          await saveDb(); renderTable();
+        }));
+        tb.querySelectorAll('[data-ban]').forEach(b => b.addEventListener('click', async () => {
+          const it = db.licenses.find(x => x.slot === Number(b.dataset.ban));
+          if (!it) return;
+          it.status = it.status === 'banned' ? (it.deviceId ? 'locked' : 'available') : 'banned';
+          await saveDb(); renderTable();
+        }));
+      }
+
+      $('tab-status').addEventListener('click', () => {
+        $('panel-status').classList.remove('hidden');
+        $('panel-admin').classList.add('hidden');
+        $('tab-status').classList.add('active');
+        $('tab-admin').classList.remove('active');
+      });
+      $('tab-admin').addEventListener('click', () => {
+        $('panel-status').classList.add('hidden');
+        $('panel-admin').classList.remove('hidden');
+        $('tab-admin').classList.add('active');
+        $('tab-status').classList.remove('active');
+      });
+
+      $('btn-unlock').addEventListener('click', () => {
+        if ($('input-pin').value.trim() === DEV_PIN) {
+          $('pin-box').classList.add('hidden');
+          $('admin-body').classList.remove('hidden');
+          $('pin-err').classList.add('hidden');
+          $('gh-owner').value = ghCfg.owner || '';
+          $('gh-repo').value = ghCfg.repo || '';
+          $('gh-token').value = ghCfg.token || '';
+          renderTable();
+        } else {
+          $('pin-err').classList.remove('hidden');
+        }
+      });
+
+      $('btn-gh-save').addEventListener('click', async () => {
+        ghCfg = {
+          owner: $('gh-owner').value.trim(),
+          repo: $('gh-repo').value.trim(),
+          token: $('gh-token').value.trim()
+        };
+        localStorage.setItem(LS_GH, JSON.stringify(ghCfg));
+        await saveDb();
+        await loadDb();
+        renderTable();
+      });
+
+      $('btn-copy-json').addEventListener('click', () => {
+        navigator.clipboard?.writeText(JSON.stringify(db, null, 2));
+        $('btn-copy-json').textContent = 'Copied JSON!';
+        setTimeout(() => { $('btn-copy-json').textContent = 'Copy licenses.json'; }, 1300);
+      });
+
+      $('input-filter').addEventListener('input', renderTable);
+      window.ChromaAuthVerify = verifyAccess;
+
+      // Auto-verify when called from ChromaPDF Android app via URL parameters:
+      // ?key=CPDF-...&model=Samsung+S23&did=ANDROID_ID
+      (async () => {
+        await loadDb();
+        const params = new URLSearchParams(window.location.search);
+        const key = params.get('key');
+        const model = params.get('model') || '';
+        const did = params.get('did') || '';
+        if (key) {
+          $('gate-pill').className = 'status-pill wait';
+          $('gate-badge-text').textContent = 'VERIFYING...';
+          $('gate-title').textContent = 'Checking Device Authorization';
+          const res = await verifyAccess(key, model, did);
+          showAutoResult(res);
+          notifyApp(res);
+        }
+      })();
+    })();
+  </script>
+</body>
+</html>
