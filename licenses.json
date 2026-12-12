@@ -1,0 +1,247 @@
+{
+  "app": "Bluewinter APP",
+  "developer": "ISHAN KISKU",
+  "version": "3.2-github-live",
+  "licenses": [
+    {
+      "slot": 1,
+      "secretKey": "CPDF-23QX-GJPS-BQ3V",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 2,
+      "secretKey": "CPDF-26ZJ-GZQX-3VVU",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 3,
+      "secretKey": "CPDF-4AU8-JSNC-NGZW",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 4,
+      "secretKey": "CPDF-4C6D-UVRA-FGN4",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 5,
+      "secretKey": "CPDF-4U4D-UNTW-G7KN",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 6,
+      "secretKey": "CPDF-64GB-BLQ9-N6U5",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 7,
+      "secretKey": "CPDF-6FQ8-FDSA-N6WE",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 8,
+      "secretKey": "CPDF-724G-HJRZ-QAFV",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 9,
+      "secretKey": "CPDF-8VXJ-2VKU-SSHU",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 10,
+      "secretKey": "CPDF-97JZ-CUH5-7WU6",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 11,
+      "secretKey": "CPDF-D2BT-QN3U-B28D",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 12,
+      "secretKey": "CPDF-E6WZ-6SZ9-665Z",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 13,
+      "secretKey": "CPDF-EMY8-94PP-2YBL",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 14,
+      "secretKey": "CPDF-EQ6G-VNX5-S5S4",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 15,
+      "secretKey": "CPDF-GA6X-DPL5-9QTS",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 16,
+      "secretKey": "CPDF-HSLZ-F658-EUY7",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 17,
+      "secretKey": "CPDF-JD8E-GRWL-Q9AL",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 18,
+      "secretKey": "CPDF-KMTT-NPR7-WYMD",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 19,
+      "secretKey": "CPDF-N8E7-ZGX3-8KZL",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 20,
+      "secretKey": "CPDF-NGM4-GAS4-MDMD",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 21,
+      "secretKey": "CPDF-NJ5X-LUFQ-QLBC",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 22,
+      "secretKey": "CPDF-NQX8-CSSN-HHXJ",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 23,
+      "secretKey": "CPDF-NWQ5-A9ZS-2QC6",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 24,
+      "secretKey": "CPDF-PRN5-32NK-W4N9",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 25,
+      "secretKey": "CPDF-RWLH-BCAN-LS27",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 26,
+      "secretKey": "CPDF-S5DA-HTHA-FLRM",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 27,
+      "secretKey": "CPDF-XB28-KBQM-FSNR",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 28,
+      "secretKey": "CPDF-XV66-PSZR-8C3W",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 29,
+      "secretKey": "CPDF-YNUB-3Z4E-7U6S",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    },
+    {
+      "slot": 30,
+      "secretKey": "CPDF-ZETF-R7DN-4M83",
+      "phoneModel": "",
+      "deviceId": "",
+      "status": "available",
+      "activatedAt": ""
+    }
+  ]
+}
