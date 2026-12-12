@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ChromaPDF — Auto Access Gate</title>
+  <title>Bluewinter APP — Auto Access Gate (ISHAN KISKU)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -84,7 +84,7 @@
   <div class="wrap">
     <header class="card header">
       <div>
-        <span class="badge">ChromaPDF • Automated App Auth Gate</span>
+        <span class="badge">Bluewinter APP • Developed by ISHAN KISKU</span>
         <h1>Access Control Endpoint</h1>
         <p class="sub">Direct App-Linked Allow / Deny Verification • 30 Secret Keys</p>
       </div>
@@ -94,27 +94,27 @@
       </div>
     </header>
 
-    <!-- CLEAN AUTOMATIC GATE STATUS (NO MANUAL INPUTS) -->
+    <!-- CLEAN AUTOMATIC GATE STATUS -->
     <section id="panel-status" class="card status-hero">
       <div id="gate-pill" class="status-pill">
         <span id="sync-dot" class="dot"></span>
         <span id="gate-badge-text">GATE ONLINE • AUTO-LINK READY</span>
       </div>
       <h2 id="gate-title" style="font-size:21px;font-weight:800;color:#fff;margin-bottom:8px;">
-        Connected for ChromaPDF App
+        Connected for Bluewinter APP
       </h2>
       <p id="gate-msg" class="sub">
-        This endpoint automatically verifies Secret Key, Phone Model, and Permanent Device ID sent directly from the ChromaPDF Android app.
+        Automatically verifies Secret Key, Phone Model, and Permanent Device ID sent directly from Bluewinter APP.
       </p>
       <div id="sync-text" class="mono" style="margin-top:16px;font-size:11.5px;color:#64748b;">
-        Pure HTML / CSS / JS • Waiting for app verification request
+        Repo: mystorage061302-rgb/Authentication • Ready
       </div>
     </section>
 
     <!-- DEVELOPER ADMIN PANEL (PIN PROTECTED) -->
     <section id="panel-admin" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
       <div id="pin-box" class="card" style="max-width:400px;width:100%;margin:0 auto;text-align:center;">
-        <h2 style="font-size:16px;margin-bottom:6px;">Developer Access</h2>
+        <h2 style="font-size:16px;margin-bottom:6px;">Developer Access — ISHAN KISKU</h2>
         <p class="sub" style="margin-bottom:12px;">Default PIN: <strong class="mono" style="color:#5eead4;">2026</strong></p>
         <input id="input-pin" type="password" placeholder="Enter PIN" style="text-align:center;margin-bottom:10px;" />
         <button id="btn-unlock" type="button" class="btn-primary" style="width:100%;">Open 30 Secret Keys</button>
@@ -123,15 +123,15 @@
 
       <div id="admin-body" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
         <div class="card" style="border-color:rgba(99,102,241,0.35);">
-          <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">GitHub Direct Save (Optional — Zero External Database)</div>
-          <p class="sub" style="margin-bottom:10px;">Saves locked Phone Models directly into <code>licenses.json</code> inside your own GitHub repository.</p>
+          <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">GitHub Live Sync (licenses.json)</div>
+          <p class="sub" style="margin-bottom:10px;">Pre-configured for <code>mystorage061302-rgb/Authentication</code>. Add your GitHub Fine-Grained Token (Contents: Read &amp; Write) to save changes directly to GitHub, or use <strong>Download licenses.json</strong>.</p>
           <div class="grid-2" style="margin-bottom:10px;">
-            <input id="gh-owner" type="text" placeholder="GitHub Username (e.g. ishankisku934-cell)" />
-            <input id="gh-repo" type="text" placeholder="Repo Name (e.g. chromapdf-auth)" />
+            <input id="gh-owner" type="text" placeholder="GitHub Username" />
+            <input id="gh-repo" type="text" placeholder="Repo Name" />
           </div>
           <div class="row-flex">
-            <input id="gh-token" type="password" placeholder="GitHub Fine-Grained Token (Contents: Read & Write)" style="flex:1;min-width:220px;" />
-            <button id="btn-gh-save" type="button" class="btn-primary">Connect GitHub Repo</button>
+            <input id="gh-token" type="password" placeholder="GitHub Fine-Grained Token (Optional for auto-save)" style="flex:1;min-width:220px;" />
+            <button id="btn-gh-save" type="button" class="btn-primary">Save GitHub Sync</button>
             <button id="btn-copy-json" type="button" class="btn-tab">Copy licenses.json</button>
           </div>
         </div>
@@ -171,11 +171,13 @@
       'use strict';
 
       const DEV_PIN = '2026';
-      const LS_DB = 'chromapdf_gh_auth_db_v3';
-      const LS_GH = 'chromapdf_gh_repo_cfg_v3';
+      const DEFAULT_GH = { owner: 'mystorage061302-rgb', repo: 'Authentication', token: '' };
+      const LS_DB = 'bluewinter_gh_auth_db_v32';
+      const LS_GH = 'bluewinter_gh_repo_cfg_v32';
       const DEFAULT_DB = {
-  "app": "ChromaPDF",
-  "version": "3.1-auto-gate",
+  "app": "Bluewinter APP",
+  "developer": "ISHAN KISKU",
+  "version": "3.2-github-live",
   "licenses": [
     {
       "slot": 1,
@@ -423,7 +425,14 @@
       const $ = id => document.getElementById(id);
       let db = JSON.parse(JSON.stringify(DEFAULT_DB));
       let ghCfg = (() => {
-        try { return JSON.parse(localStorage.getItem(LS_GH) || '{}'); } catch (_) { return {}; }
+        try {
+          const saved = JSON.parse(localStorage.getItem(LS_GH) || '{}');
+          return {
+            owner: saved.owner || DEFAULT_GH.owner,
+            repo: saved.repo || DEFAULT_GH.repo,
+            token: saved.token || DEFAULT_GH.token
+          };
+        } catch (_) { return { ...DEFAULT_GH }; }
       })();
 
       function esc(s) {
@@ -431,6 +440,7 @@
       }
 
       async function loadDb() {
+        // 1. Read live licenses.json directly from GitHub API (instant updates, no CDN lag)
         if (ghCfg.owner && ghCfg.repo) {
           try {
             const headers = ghCfg.token ? { Authorization: `Bearer ${ghCfg.token}` } : {};
@@ -441,27 +451,30 @@
               if (decoded && Array.isArray(decoded.licenses)) {
                 db = decoded;
                 $('sync-dot').className = 'dot';
-                $('sync-text').textContent = `Connected to GitHub: ${ghCfg.owner}/${ghCfg.repo}`;
+                $('sync-text').textContent = `Live synced with GitHub: ${ghCfg.owner}/${ghCfg.repo}/licenses.json`;
                 return;
               }
             }
           } catch (_) {}
         }
+        // 2. Fallback to same-folder licenses.json on GitHub Pages
         try {
-          const local = localStorage.getItem(LS_DB);
-          if (local) {
-            const parsed = JSON.parse(local);
-            if (parsed && Array.isArray(parsed.licenses)) {
-              db = parsed;
+          const r = await fetch('./licenses.json?ts=' + Date.now(), { cache: 'no-store' });
+          if (r.ok) {
+            const j = await r.json();
+            if (j && Array.isArray(j.licenses)) {
+              db = j;
+              $('sync-text').textContent = 'Loaded from GitHub Pages licenses.json';
               return;
             }
           }
         } catch (_) {}
+        // 3. Fallback to localStorage
         try {
-          const r = await fetch('./licenses.json', { cache: 'no-store' });
-          if (r.ok) {
-            const j = await r.json();
-            if (j && Array.isArray(j.licenses)) db = j;
+          const local = localStorage.getItem(LS_DB);
+          if (local) {
+            const parsed = JSON.parse(local);
+            if (parsed && Array.isArray(parsed.licenses)) db = parsed;
           }
         } catch (_) {}
       }
@@ -482,7 +495,7 @@
               sha = meta.sha;
             }
             const body = {
-              message: 'Update ChromaPDF device lock slot',
+              message: 'Update Bluewinter APP device lock slot',
               content: btoa(unescape(encodeURIComponent(JSON.stringify(db, null, 2))))
             };
             if (sha) body.sha = sha;
@@ -492,7 +505,7 @@
               $('sync-text').textContent = `Saved live to GitHub (${ghCfg.owner}/${ghCfg.repo})`;
             } else {
               $('sync-dot').className = 'dot err';
-              $('sync-text').textContent = 'GitHub Save Error — Check Repo & Token permissions';
+              $('sync-text').textContent = 'GitHub Save Error — Check Token permissions';
             }
           } catch (_) {
             $('sync-dot').className = 'dot err';
@@ -648,8 +661,8 @@
           $('pin-box').classList.add('hidden');
           $('admin-body').classList.remove('hidden');
           $('pin-err').classList.add('hidden');
-          $('gh-owner').value = ghCfg.owner || '';
-          $('gh-repo').value = ghCfg.repo || '';
+          $('gh-owner').value = ghCfg.owner || DEFAULT_GH.owner;
+          $('gh-repo').value = ghCfg.repo || DEFAULT_GH.repo;
           $('gh-token').value = ghCfg.token || '';
           renderTable();
         } else {
@@ -659,8 +672,8 @@
 
       $('btn-gh-save').addEventListener('click', async () => {
         ghCfg = {
-          owner: $('gh-owner').value.trim(),
-          repo: $('gh-repo').value.trim(),
+          owner: $('gh-owner').value.trim() || DEFAULT_GH.owner,
+          repo: $('gh-repo').value.trim() || DEFAULT_GH.repo,
           token: $('gh-token').value.trim()
         };
         localStorage.setItem(LS_GH, JSON.stringify(ghCfg));
@@ -678,8 +691,6 @@
       $('input-filter').addEventListener('input', renderTable);
       window.ChromaAuthVerify = verifyAccess;
 
-      // Auto-verify when called from ChromaPDF Android app via URL parameters:
-      // ?key=CPDF-...&model=Samsung+S23&did=ANDROID_ID
       (async () => {
         await loadDb();
         const params = new URLSearchParams(window.location.search);
