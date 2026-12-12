@@ -3,14 +3,14 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Bluewinter APP — Auto Access Gate (ISHAN KISKU)</title>
+  <title>Bluewinter APP — Access Gate (ISHAN KISKU)</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Inter, sans-serif;
       background: #020617; color: #f1f5f9; min-height: 100vh; padding: 18px 12px 40px;
     }
-    .wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+    .wrap { max-width: 960px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
     .card {
       background: #0f172a; border: 1px solid rgba(255,255,255,0.1);
@@ -28,18 +28,16 @@
     }
     h1 { font-size: 20px; font-weight: 800; color: #fff; }
     .sub { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; line-height: 1.45; }
-    button {
+    button, a.btn-link {
       cursor: pointer; border: none; font-family: inherit; font-weight: 700;
       border-radius: 10px; transition: opacity 0.15s, transform 0.1s;
+      text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
     }
-    button:active { transform: scale(0.97); }
+    button:active, a.btn-link:active { transform: scale(0.97); }
     .btn-primary { background: linear-gradient(90deg, #4f46e5, #0d9488); color: #fff; padding: 10px 16px; font-size: 13px; }
     .btn-tab { background: rgba(255,255,255,0.1); color: #e2e8f0; padding: 9px 14px; font-size: 12.5px; }
     .btn-tab.active { background: #4f46e5; color: #fff; }
-    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
-    .btn-copy { background: rgba(56,189,248,0.15); color: #38bdf8; }
-    .btn-reset { background: rgba(245,158,11,0.18); color: #fbbf24; }
-    .btn-ban { background: rgba(244,63,94,0.18); color: #fb7185; }
+    .btn-sm { padding: 5px 10px; font-size: 11px; border-radius: 7px; background: rgba(56,189,248,0.16); color: #38bdf8; }
     .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-right: 8px; background: #34d399; }
     .dot.warn { background: #fbbf24; }
     .dot.err { background: #fb7185; }
@@ -48,7 +46,6 @@
       color: #fff; border-radius: 10px; padding: 10px 12px; font-size: 13px; outline: none;
     }
     input:focus { border-color: #6366f1; }
-    .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
     .status-hero {
       text-align: center; padding: 34px 20px; max-width: 560px; width: 100%; margin: 12px auto;
     }
@@ -65,18 +62,13 @@
     }
     .hidden { display: none !important; }
     .table-wrap { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-size: 12px; text-align: left; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; text-align: left; }
     th {
       background: #020617; color: #94a3b8; font-size: 10px; text-transform: uppercase;
-      padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.1); white-space: nowrap;
+      padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.1);
     }
-    td { padding: 10px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
+    td { padding: 10px 12px; border-bottom: 1px solid rgba(255,255,255,0.06); vertical-align: middle; }
     tr:hover { background: rgba(255,255,255,0.03); }
-    .pill { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; white-space: nowrap; }
-    .pill-free { background: rgba(16,185,129,0.16); color: #6ee7b7; border: 1px solid rgba(52,211,153,0.3); }
-    .pill-lock { background: rgba(99,102,241,0.2); color: #a5b4fc; border: 1px solid rgba(129,140,248,0.35); }
-    .pill-ban { background: rgba(244,63,94,0.18); color: #fda4af; border: 1px solid rgba(251,113,133,0.35); }
-    .blank { color: #64748b; font-style: italic; }
     .row-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
   </style>
 </head>
@@ -85,8 +77,8 @@
     <header class="card header">
       <div>
         <span class="badge">Bluewinter APP • Developed by ISHAN KISKU</span>
-        <h1>Access Control Endpoint</h1>
-        <p class="sub">Direct App-Linked Allow / Deny Verification • 30 Secret Keys</p>
+        <h1>Strict 1-Phone Access Gate</h1>
+        <p class="sub">Google Sheet Cloud-Locked Verification • 30 New Secret Keys</p>
       </div>
       <div style="display:flex;gap:8px;flex-wrap:wrap;">
         <button id="tab-status" type="button" class="btn-tab active">Gate Status</button>
@@ -94,55 +86,43 @@
       </div>
     </header>
 
-    <!-- CLEAN AUTOMATIC GATE STATUS -->
+    <!-- AUTOMATIC APP-LINKED STATUS SCREEN (NO MANUAL INPUTS) -->
     <section id="panel-status" class="card status-hero">
       <div id="gate-pill" class="status-pill">
         <span id="sync-dot" class="dot"></span>
-        <span id="gate-badge-text">GATE ONLINE • AUTO-LINK READY</span>
+        <span id="gate-badge-text">GATE ONLINE • 1-PHONE LOCK ACTIVE</span>
       </div>
       <h2 id="gate-title" style="font-size:21px;font-weight:800;color:#fff;margin-bottom:8px;">
         Connected for Bluewinter APP
       </h2>
       <p id="gate-msg" class="sub">
-        Automatically verifies Secret Key, Phone Model, and Permanent Device ID sent directly from Bluewinter APP.
+        Automatically checks Secret Key, Phone Model, and Permanent Device ID against your live Google Sheet. Once locked to a phone, no other phone can use that key.
       </p>
       <div id="sync-text" class="mono" style="margin-top:16px;font-size:11.5px;color:#64748b;">
-        Repo: mystorage061302-rgb/Authentication • Ready
+        Waiting for app verification request...
       </div>
     </section>
 
-    <!-- DEVELOPER ADMIN PANEL (PIN PROTECTED) -->
+    <!-- DEVELOPER PANEL (PIN: 2026) -->
     <section id="panel-admin" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
       <div id="pin-box" class="card" style="max-width:400px;width:100%;margin:0 auto;text-align:center;">
         <h2 style="font-size:16px;margin-bottom:6px;">Developer Access — ISHAN KISKU</h2>
-        <p class="sub" style="margin-bottom:12px;">Default PIN: <strong class="mono" style="color:#5eead4;">2026</strong></p>
+        <p class="sub" style="margin-bottom:12px;">PIN: <strong class="mono" style="color:#5eead4;">2026</strong></p>
         <input id="input-pin" type="password" placeholder="Enter PIN" style="text-align:center;margin-bottom:10px;" />
         <button id="btn-unlock" type="button" class="btn-primary" style="width:100%;">Open 30 Secret Keys</button>
         <div id="pin-err" class="hidden" style="color:#fb7185;font-size:12px;font-weight:700;margin-top:8px;">Wrong PIN!</div>
       </div>
 
       <div id="admin-body" class="hidden" style="display:flex;flex-direction:column;gap:14px;">
-        <div class="card" style="border-color:rgba(99,102,241,0.35);">
-          <div style="font-size:13.5px;font-weight:800;margin-bottom:4px;">GitHub Live Sync (licenses.json)</div>
-          <p class="sub" style="margin-bottom:10px;">Pre-configured for <code>mystorage061302-rgb/Authentication</code>. Add your GitHub Fine-Grained Token (Contents: Read &amp; Write) to save changes directly to GitHub, or use <strong>Download licenses.json</strong>.</p>
-          <div class="grid-2" style="margin-bottom:10px;">
-            <input id="gh-owner" type="text" placeholder="GitHub Username" />
-            <input id="gh-repo" type="text" placeholder="Repo Name" />
+        <div class="card row-flex" style="border-color:rgba(99,102,241,0.35);">
+          <div>
+            <div style="font-size:14px;font-weight:800;">Live Google Sheet Control</div>
+            <p class="sub">View locked Phone Models &amp; Device IDs in real time, or clear a row to reset a key.</p>
           </div>
-          <div class="row-flex">
-            <input id="gh-token" type="password" placeholder="GitHub Fine-Grained Token (Optional for auto-save)" style="flex:1;min-width:220px;" />
-            <button id="btn-gh-save" type="button" class="btn-primary">Save GitHub Sync</button>
-            <button id="btn-copy-json" type="button" class="btn-tab">Copy licenses.json</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <a class="btn-link btn-primary" href="https://docs.google.com/spreadsheets/d/1E41g2aEBEbF3j7JC0uTXgLF5LJCe8-1KgWLlr4jCP_M/edit" target="_blank" rel="noopener">Open Google Sheet</a>
+            <button id="btn-copy-all" type="button" class="btn-tab">Copy All 30 Keys</button>
           </div>
-        </div>
-
-        <div class="row-flex">
-          <div style="display:flex;gap:8px;flex-wrap:wrap;font-size:12px;">
-            <span id="stat-total" class="pill pill-lock">Total: 30</span>
-            <span id="stat-free" class="pill pill-free">Blank / Free: 30</span>
-            <span id="stat-used" class="pill pill-ban">Locked: 0</span>
-          </div>
-          <input id="input-filter" type="text" placeholder="Search key, phone model, or ID..." style="max-width:280px;" />
         </div>
 
         <div class="card" style="padding:0;overflow:hidden;">
@@ -152,10 +132,7 @@
                 <tr>
                   <th>#</th>
                   <th>Secret Key</th>
-                  <th>Status</th>
-                  <th>Locked Phone Model</th>
-                  <th>Permanent Device ID</th>
-                  <th style="text-align:right;">Controls</th>
+                  <th style="text-align:right;">Copy</th>
                 </tr>
               </thead>
               <tbody id="keys-tbody"></tbody>
@@ -170,396 +147,102 @@
     (() => {
       'use strict';
 
+      // =========================================================================
+      // STEP 1: Paste your deployed Google Apps Script Web App URL below!
+      // Example: 'https://script.google.com/macros/s/AKfycb.../exec'
+      // =========================================================================
+      const SHEET_API_URL = 'https://script.google.com/macros/s/AKfycbweXScVC2ugrCs8CTl3diAXYI7qU0KOhKiCADCGwuyUjiOckU-EBjUwupXEuEUEyhGP/exec';
+
       const DEV_PIN = '2026';
-      const DEFAULT_GH = { owner: 'mystorage061302-rgb', repo: 'Authentication', token: '' };
-      const LS_DB = 'bluewinter_gh_auth_db_v32';
-      const LS_GH = 'bluewinter_gh_repo_cfg_v32';
-      const DEFAULT_DB = {
-  "app": "Bluewinter APP",
-  "developer": "ISHAN KISKU",
-  "version": "3.2-github-live",
-  "licenses": [
-    {
-      "slot": 1,
-      "secretKey": "CPDF-23QX-GJPS-BQ3V",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 2,
-      "secretKey": "CPDF-26ZJ-GZQX-3VVU",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 3,
-      "secretKey": "CPDF-4AU8-JSNC-NGZW",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 4,
-      "secretKey": "CPDF-4C6D-UVRA-FGN4",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 5,
-      "secretKey": "CPDF-4U4D-UNTW-G7KN",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 6,
-      "secretKey": "CPDF-64GB-BLQ9-N6U5",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 7,
-      "secretKey": "CPDF-6FQ8-FDSA-N6WE",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 8,
-      "secretKey": "CPDF-724G-HJRZ-QAFV",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 9,
-      "secretKey": "CPDF-8VXJ-2VKU-SSHU",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 10,
-      "secretKey": "CPDF-97JZ-CUH5-7WU6",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 11,
-      "secretKey": "CPDF-D2BT-QN3U-B28D",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 12,
-      "secretKey": "CPDF-E6WZ-6SZ9-665Z",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 13,
-      "secretKey": "CPDF-EMY8-94PP-2YBL",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 14,
-      "secretKey": "CPDF-EQ6G-VNX5-S5S4",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 15,
-      "secretKey": "CPDF-GA6X-DPL5-9QTS",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 16,
-      "secretKey": "CPDF-HSLZ-F658-EUY7",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 17,
-      "secretKey": "CPDF-JD8E-GRWL-Q9AL",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 18,
-      "secretKey": "CPDF-KMTT-NPR7-WYMD",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 19,
-      "secretKey": "CPDF-N8E7-ZGX3-8KZL",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 20,
-      "secretKey": "CPDF-NGM4-GAS4-MDMD",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 21,
-      "secretKey": "CPDF-NJ5X-LUFQ-QLBC",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 22,
-      "secretKey": "CPDF-NQX8-CSSN-HHXJ",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 23,
-      "secretKey": "CPDF-NWQ5-A9ZS-2QC6",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 24,
-      "secretKey": "CPDF-PRN5-32NK-W4N9",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 25,
-      "secretKey": "CPDF-RWLH-BCAN-LS27",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 26,
-      "secretKey": "CPDF-S5DA-HTHA-FLRM",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 27,
-      "secretKey": "CPDF-XB28-KBQM-FSNR",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 28,
-      "secretKey": "CPDF-XV66-PSZR-8C3W",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 29,
-      "secretKey": "CPDF-YNUB-3Z4E-7U6S",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    },
-    {
-      "slot": 30,
-      "secretKey": "CPDF-ZETF-R7DN-4M83",
-      "phoneModel": "",
-      "deviceId": "",
-      "status": "available",
-      "activatedAt": ""
-    }
-  ]
-};
+      const ALL_KEYS = [
+  "CPDF-ELZ8-ANMT-DA27",
+  "CPDF-W4GE-UG73-MPYM",
+  "CPDF-AANA-3E2X-TA6D",
+  "CPDF-NGWP-DBJA-BXR4",
+  "CPDF-KSLQ-4XV3-VDEL",
+  "CPDF-XSB7-HPSK-D7YL",
+  "CPDF-4VRN-AN8W-TKBV",
+  "CPDF-FJ48-FGJQ-MTPU",
+  "CPDF-DQZJ-ME3S-54RN",
+  "CPDF-GK7F-SEQW-HFYW",
+  "CPDF-MRA5-EA3W-74F8",
+  "CPDF-MR3F-3ZL8-JY7U",
+  "CPDF-ANSY-4UDA-5CVS",
+  "CPDF-22SA-PUAJ-MYFH",
+  "CPDF-SUZX-8BYD-66QG",
+  "CPDF-JQC7-VG37-2BZB",
+  "CPDF-73HK-E3E5-JAD9",
+  "CPDF-YR4W-2K8D-4CZQ",
+  "CPDF-HGPH-ZD4D-FWUK",
+  "CPDF-F538-VVPJ-KXR2",
+  "CPDF-Z65X-PHTA-DBYZ",
+  "CPDF-4Y8T-KDQ3-ULWR",
+  "CPDF-G3G2-PFP7-CH6A",
+  "CPDF-NT3B-4BNH-3NSN",
+  "CPDF-HTM8-JNM9-BW8D",
+  "CPDF-T254-8PHT-PV35",
+  "CPDF-MQFX-RDHL-B67H",
+  "CPDF-QWJE-JKQV-HFS4",
+  "CPDF-XPHB-HHTP-KJH7",
+  "CPDF-8JKE-JC3N-R8SJ"
+];
 
       const $ = id => document.getElementById(id);
-      let db = JSON.parse(JSON.stringify(DEFAULT_DB));
-      let ghCfg = (() => {
-        try {
-          const saved = JSON.parse(localStorage.getItem(LS_GH) || '{}');
-          return {
-            owner: saved.owner || DEFAULT_GH.owner,
-            repo: saved.repo || DEFAULT_GH.repo,
-            token: saved.token || DEFAULT_GH.token
-          };
-        } catch (_) { return { ...DEFAULT_GH }; }
-      })();
-
-      function esc(s) {
-        return String(s || '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
-      }
-
-      async function loadDb() {
-        // 1. Read live licenses.json directly from GitHub API (instant updates, no CDN lag)
-        if (ghCfg.owner && ghCfg.repo) {
-          try {
-            const headers = ghCfg.token ? { Authorization: `Bearer ${ghCfg.token}` } : {};
-            const r = await fetch(`https://api.github.com/repos/${ghCfg.owner}/${ghCfg.repo}/contents/licenses.json`, { headers, cache: 'no-store' });
-            if (r.ok) {
-              const meta = await r.json();
-              const decoded = JSON.parse(atob(meta.content.replace(/\s+/g, '')));
-              if (decoded && Array.isArray(decoded.licenses)) {
-                db = decoded;
-                $('sync-dot').className = 'dot';
-                $('sync-text').textContent = `Live synced with GitHub: ${ghCfg.owner}/${ghCfg.repo}/licenses.json`;
-                return;
-              }
-            }
-          } catch (_) {}
-        }
-        // 2. Fallback to same-folder licenses.json on GitHub Pages
-        try {
-          const r = await fetch('./licenses.json?ts=' + Date.now(), { cache: 'no-store' });
-          if (r.ok) {
-            const j = await r.json();
-            if (j && Array.isArray(j.licenses)) {
-              db = j;
-              $('sync-text').textContent = 'Loaded from GitHub Pages licenses.json';
-              return;
-            }
-          }
-        } catch (_) {}
-        // 3. Fallback to localStorage
-        try {
-          const local = localStorage.getItem(LS_DB);
-          if (local) {
-            const parsed = JSON.parse(local);
-            if (parsed && Array.isArray(parsed.licenses)) db = parsed;
-          }
-        } catch (_) {}
-      }
-
-      async function saveDb() {
-        localStorage.setItem(LS_DB, JSON.stringify(db));
-        if (ghCfg.owner && ghCfg.repo && ghCfg.token) {
-          try {
-            const url = `https://api.github.com/repos/${ghCfg.owner}/${ghCfg.repo}/contents/licenses.json`;
-            const headers = {
-              Authorization: `Bearer ${ghCfg.token}`,
-              'Content-Type': 'application/json'
-            };
-            let sha = undefined;
-            const getRes = await fetch(url, { headers, cache: 'no-store' });
-            if (getRes.ok) {
-              const meta = await getRes.json();
-              sha = meta.sha;
-            }
-            const body = {
-              message: 'Update Bluewinter APP device lock slot',
-              content: btoa(unescape(encodeURIComponent(JSON.stringify(db, null, 2))))
-            };
-            if (sha) body.sha = sha;
-            const putRes = await fetch(url, { method: 'PUT', headers, body: JSON.stringify(body) });
-            if (putRes.ok) {
-              $('sync-dot').className = 'dot';
-              $('sync-text').textContent = `Saved live to GitHub (${ghCfg.owner}/${ghCfg.repo})`;
-            } else {
-              $('sync-dot').className = 'dot err';
-              $('sync-text').textContent = 'GitHub Save Error — Check Token permissions';
-            }
-          } catch (_) {
-            $('sync-dot').className = 'dot err';
-            $('sync-text').textContent = 'GitHub Sync Error — Saved locally';
-          }
-        }
-      }
 
       async function verifyAccess(secretKey, model, devId) {
-        await loadDb();
         const k = (secretKey || '').trim().toUpperCase();
-        const slot = db.licenses.find(x => x.secretKey.toUpperCase() === k);
-        if (!slot) {
-          return { allow: false, status: 'DENIED', slot: null, phoneModel: '', deviceId: '', message: 'DENIED — Invalid Secret Key.' };
-        }
-        if (slot.status === 'banned') {
-          return { allow: false, status: 'DENIED', slot: slot.slot, phoneModel: slot.phoneModel, deviceId: slot.deviceId, message: 'DENIED — Revoked by developer.' };
-        }
+        const m = (model || 'Android Phone').trim();
+        const d = (devId || '').trim();
 
-        if (!slot.deviceId) {
-          slot.phoneModel = model || 'Android Phone';
-          slot.deviceId = devId || '';
-          slot.status = 'locked';
-          slot.activatedAt = new Date().toISOString();
-          await saveDb();
+        if (!SHEET_API_URL || SHEET_API_URL.includes('PASTE_YOUR_')) {
           return {
-            allow: true,
-            status: 'ALLOWED',
-            slot: slot.slot,
-            phoneModel: slot.phoneModel,
-            deviceId: slot.deviceId,
-            message: `ALLOWED — Slot #${slot.slot} permanently locked to ${slot.phoneModel}.`
+            allow: false,
+            status: 'DENIED',
+            message: 'DENIED — Google Apps Script URL is not set in index.html yet.'
           };
         }
-
-        if (slot.deviceId === devId) {
-          return {
-            allow: true,
-            status: 'ALLOWED',
-            slot: slot.slot,
-            phoneModel: slot.phoneModel,
-            deviceId: slot.deviceId,
-            message: `ALLOWED — Authorized phone verified (${slot.phoneModel} • Slot #${slot.slot}).`
-          };
+        if (!k) {
+          return { allow: false, status: 'DENIED', message: 'DENIED — Missing Secret Key.' };
+        }
+        if (!d) {
+          return { allow: false, status: 'DENIED', message: 'DENIED — Missing Permanent Device ID.' };
         }
 
-        return {
-          allow: false,
-          status: 'DENIED',
-          slot: slot.slot,
-          phoneModel: slot.phoneModel,
-          deviceId: slot.deviceId,
-          message: `DENIED — Already permanently locked to another phone (${slot.phoneModel}).`
-        };
+        try {
+          const qs = new URLSearchParams({
+            key: k,
+            model: m,
+            did: d,
+            ts: String(Date.now())
+          });
+          const resp = await fetch(SHEET_API_URL + '?' + qs.toString(), {
+            method: 'GET',
+            redirect: 'follow',
+            cache: 'no-store'
+          });
+          if (!resp.ok) {
+            return {
+              allow: false,
+              status: 'DENIED',
+              message: 'DENIED — Server returned HTTP ' + resp.status
+            };
+          }
+          const data = await resp.json();
+          return {
+            allow: Boolean(data && data.allow),
+            status: (data && data.status) || (data && data.allow ? 'ALLOWED' : 'DENIED'),
+            slot: data && data.slot ? data.slot : null,
+            phoneModel: (data && data.phoneModel) || '',
+            deviceId: (data && data.deviceId) || '',
+            message: (data && data.message) || (data && data.allow ? 'ALLOWED' : 'DENIED')
+          };
+        } catch (err) {
+          return {
+            allow: false,
+            status: 'DENIED',
+            message: 'DENIED — Network error reaching Google Sheet lock server.'
+          };
+        }
       }
 
       function notifyApp(res) {
@@ -582,64 +265,29 @@
         $('gate-badge-text').textContent = res.allow ? 'ACCESS ALLOWED' : 'ACCESS DENIED';
         $('gate-title').textContent = res.allow ? 'Permission Granted' : 'Access Denied';
         $('gate-msg').textContent = res.message;
+        $('sync-text').textContent = res.allow
+          ? 'Verified & locked in Google Sheet'
+          : 'Blocked by Google Sheet 1-Phone Lock';
       }
 
-      function renderTable() {
-        const q = ($('input-filter').value || '').trim().toLowerCase();
-        const rows = db.licenses.filter(x =>
-          !q || x.secretKey.toLowerCase().includes(q) ||
-          (x.phoneModel || '').toLowerCase().includes(q) ||
-          (x.deviceId || '').toLowerCase().includes(q) ||
-          String(x.slot) === q
-        );
-        const locked = db.licenses.filter(x => x.status === 'locked').length;
-        const free = db.licenses.filter(x => x.status === 'available').length;
-        $('stat-total').textContent = `Total: ${db.licenses.length}`;
-        $('stat-free').textContent = `Blank / Free: ${free}`;
-        $('stat-used').textContent = `Locked: ${locked}`;
-
+      function renderKeys() {
         const tb = $('keys-tbody');
         tb.innerHTML = '';
-        for (const item of rows) {
+        ALL_KEYS.forEach((k, idx) => {
           const tr = document.createElement('tr');
-          const badge = item.status === 'locked'
-            ? '<span class="pill pill-lock">Locked</span>'
-            : item.status === 'banned'
-              ? '<span class="pill pill-ban">Denied</span>'
-              : '<span class="pill pill-free">Blank</span>';
           tr.innerHTML = `
-            <td style="color:#94a3b8;font-weight:700;">${item.slot}</td>
-            <td>
-              <span class="mono" style="font-weight:700;color:#fff;margin-right:6px;">${esc(item.secretKey)}</span>
-              <button type="button" class="btn-sm btn-copy" data-copy="${esc(item.secretKey)}">Copy</button>
-            </td>
-            <td>${badge}</td>
-            <td class="mono" style="color:#5eead4;">${item.phoneModel ? esc(item.phoneModel) : '<span class="blank">— Blank —</span>'}</td>
-            <td class="mono" style="color:#cbd5e1;">${item.deviceId ? esc(item.deviceId) : '<span class="blank">— Blank —</span>'}</td>
-            <td style="text-align:right;white-space:nowrap;">
-              <button type="button" class="btn-sm btn-reset" data-reset="${item.slot}">Reset</button>
-              <button type="button" class="btn-sm btn-ban" data-ban="${item.slot}">${item.status === 'banned' ? 'Allow' : 'Deny'}</button>
+            <td style="color:#94a3b8;font-weight:700;">${idx + 1}</td>
+            <td class="mono" style="font-weight:700;color:#fff;">${k}</td>
+            <td style="text-align:right;">
+              <button type="button" class="btn-sm" data-copy="${k}">Copy</button>
             </td>
           `;
           tb.appendChild(tr);
-        }
-
-        tb.querySelectorAll('[data-copy]').forEach(b => b.addEventListener('click', () => {
-          navigator.clipboard?.writeText(b.dataset.copy);
-          b.textContent = 'Copied';
-          setTimeout(() => { b.textContent = 'Copy'; }, 1100);
-        }));
-        tb.querySelectorAll('[data-reset]').forEach(b => b.addEventListener('click', async () => {
-          const it = db.licenses.find(x => x.slot === Number(b.dataset.reset));
-          if (!it) return;
-          it.phoneModel = ''; it.deviceId = ''; it.status = 'available'; it.activatedAt = '';
-          await saveDb(); renderTable();
-        }));
-        tb.querySelectorAll('[data-ban]').forEach(b => b.addEventListener('click', async () => {
-          const it = db.licenses.find(x => x.slot === Number(b.dataset.ban));
-          if (!it) return;
-          it.status = it.status === 'banned' ? (it.deviceId ? 'locked' : 'available') : 'banned';
-          await saveDb(); renderTable();
+        });
+        tb.querySelectorAll('[data-copy]').forEach(btn => btn.addEventListener('click', () => {
+          navigator.clipboard?.writeText(btn.dataset.copy);
+          btn.textContent = 'Copied!';
+          setTimeout(() => { btn.textContent = 'Copy'; }, 1100);
         }));
       }
 
@@ -661,38 +309,23 @@
           $('pin-box').classList.add('hidden');
           $('admin-body').classList.remove('hidden');
           $('pin-err').classList.add('hidden');
-          $('gh-owner').value = ghCfg.owner || DEFAULT_GH.owner;
-          $('gh-repo').value = ghCfg.repo || DEFAULT_GH.repo;
-          $('gh-token').value = ghCfg.token || '';
-          renderTable();
+          renderKeys();
         } else {
           $('pin-err').classList.remove('hidden');
         }
       });
 
-      $('btn-gh-save').addEventListener('click', async () => {
-        ghCfg = {
-          owner: $('gh-owner').value.trim() || DEFAULT_GH.owner,
-          repo: $('gh-repo').value.trim() || DEFAULT_GH.repo,
-          token: $('gh-token').value.trim()
-        };
-        localStorage.setItem(LS_GH, JSON.stringify(ghCfg));
-        await saveDb();
-        await loadDb();
-        renderTable();
+      $('btn-copy-all').addEventListener('click', () => {
+        const txt = ALL_KEYS.map((k, i) => `${i + 1}. ${k}`).join('\n');
+        navigator.clipboard?.writeText(txt);
+        $('btn-copy-all').textContent = 'Copied All 30!';
+        setTimeout(() => { $('btn-copy-all').textContent = 'Copy All 30 Keys'; }, 1400);
       });
 
-      $('btn-copy-json').addEventListener('click', () => {
-        navigator.clipboard?.writeText(JSON.stringify(db, null, 2));
-        $('btn-copy-json').textContent = 'Copied JSON!';
-        setTimeout(() => { $('btn-copy-json').textContent = 'Copy licenses.json'; }, 1300);
-      });
-
-      $('input-filter').addEventListener('input', renderTable);
       window.ChromaAuthVerify = verifyAccess;
 
+      // Auto-verify immediately when Bluewinter APP opens with ?key=...&model=...&did=...
       (async () => {
-        await loadDb();
         const params = new URLSearchParams(window.location.search);
         const key = params.get('key');
         const model = params.get('model') || '';
@@ -700,7 +333,8 @@
         if (key) {
           $('gate-pill').className = 'status-pill wait';
           $('gate-badge-text').textContent = 'VERIFYING...';
-          $('gate-title').textContent = 'Checking Device Authorization';
+          $('gate-title').textContent = 'Checking 1-Phone Lock';
+          $('sync-text').textContent = 'Contacting Google Sheet lock server...';
           const res = await verifyAccess(key, model, did);
           showAutoResult(res);
           notifyApp(res);
